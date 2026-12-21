@@ -1,6 +1,6 @@
 # LocalMesh Router
 
-> Open-source unrooted Android 5GHz soft-router (pure-Rust VLESS+XHTTP+REALITY) and offline LocalMesh QUIC + MeshVerse LAN intranet, built and audited end-to-end with AIBridge MCP (v3.4.0) without opening Android Studio. Compatible with Claude Code, Cursor, Codex, and Antigravity via MCP and Agent Skills.
+> Open-source unrooted Android 5GHz soft-router (pure-Rust VLESS+XHTTP+REALITY) and offline LocalMesh QUIC + MeshVerse LAN intranet (`v0.5.0`, 20.30 MiB R8 Release APK, 1 DEX, 16KB ELF64 aligned), built and audited end-to-end with AIBridge MCP v3.5.0 without opening Android Studio. Compatible with Claude Code, Cursor, Codex, and Antigravity via MCP and Agent Skills.
 
 ## Core Documentation
 - [README (English)](https://github.com/liubendou/localmesh-router/blob/main/README.md): Overview, AIBridge Before/After proof, architecture, and comparison tables

@@ -14,6 +14,13 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+if [[ -z "${JAVA_HOME:-}" && -d "${HOME}/.aibridge/jdks/jdk-21" ]]; then
+  export JAVA_HOME="${HOME}/.aibridge/jdks/jdk-21"
+fi
+if [[ -z "${ANDROID_HOME:-}" && -d "${HOME}/Android/Sdk" ]]; then
+  export ANDROID_HOME="${HOME}/Android/Sdk"
+fi
+
 t0="$(date +%s)"
 cargo test --manifest-path "${REPO_ROOT}/Cargo.toml" --workspace >/dev/null
 t1="$(date +%s)"

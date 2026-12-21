@@ -1,4 +1,4 @@
-# APP_SPEC.md — LocalMesh Router (v0.4.0)
+# APP_SPEC.md — LocalMesh Router (v0.5.0)
 
 ## 1. Product Goal & Core Problem
 Unified **PC-free 24/7 unrooted Android Soft-Router + Offline LocalMesh Intranet + MeshVerse LAN Playground** running on modern Android devices (`arm64-v8a`, hardware STA+AP concurrency).

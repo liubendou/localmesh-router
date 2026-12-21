@@ -1,32 +1,32 @@
 <div align="center">
   <h1>LocalMesh Router（中文说明）</h1>
-  <p><strong>把一台免 Root 安卓手机变成 5GHz 软路由（Rust VLESS+XHTTP+REALITY）+ 离线局域网中枢（LocalMesh QUIC + MeshVerse）—— 全程基于 <a href="https://github.com/liubendou/aibridge">AIBridge MCP v3.4.0</a> 构建、提速、审计并真机验包，一次都没打开过 Android Studio。</strong></p>
+  <p><strong>把一台免 Root 安卓手机变成 5GHz 软路由（Rust VLESS+XHTTP+REALITY）+ 离线局域网中枢（LocalMesh QUIC + MeshVerse）—— 全程基于 <a href="https://github.com/liubendou/aibridge">AIBridge MCP v3.5.0</a> 构建、提速、瘦身 62.4% 并真机验包，0 次打开 Android Studio。</strong></p>
 
   <p>
     <a href="README.md">English</a> ·
     <a href="docs/aibridge-case-study.md">AIBridge 实战拆解</a> ·
-    <a href="benchmarks/README.md">实测数据与复现</a> ·
-    <a href="https://github.com/liubendou/localmesh-router/releases">下载 APK</a>
+    <a href="benchmarks/README.md">同机实测数据</a> ·
+    <a href="https://github.com/liubendou/localmesh-router/releases">下载 20.3 MB 精简包</a>
   </p>
 </div>
 
-**LocalMesh Router** 是一个采用 **Rust JNI + Kotlin Jetpack Compose** 编写的开源 Android 一体化软路由与局域网应用，用于解决「无电脑常驻 5GHz 校园网/Wi-Fi 热点分流 + 离线高速局域网协作传文件」场景。该项目同时也是 [**AIBridge MCP v3.4.0 (`liubendou/aibridge`)**](https://github.com/liubendou/aibridge) 的真实端到端实战案例：在 **0 次启动 Android Studio、未解锁 Bootloader、未 Root Android 16 真机** 条件下，完成从脚手架搭建、Gradle 8 秒增量编译、24 项静态安全审计满分（100/100）到 16KB ELF64 原生 `.so` 验包的全链路交付，原生兼容 **Claude Code、Cursor、Codex 与 Antigravity**。
+**LocalMesh Router** 是一个采用 **Rust JNI + Kotlin Jetpack Compose** 编写的开源 Android 一体化软路由与局域网应用，用于解决「无电脑常驻 5GHz 校园网/Wi-Fi 热点分流 + 离线高速局域网协作传文件」场景。同时也是 [**AIBridge MCP v3.5.0 (`liubendou/aibridge`)**](https://github.com/liubendou/aibridge) 的真实端到端实战案例：在 **0 次启动 Android Studio、未解锁 Bootloader、未 Root Android 16 真机** 条件下，完成同机 Gradle **30.27s → 6.88s（4.4×）** 提速、R8 + ABI 瘦身 **54.00 MiB → 20.30 MiB（−62.4%，10 DEX → 1 DEX）**、24 项安全审计 **100/100** 及 AXML `test_only=false` + 16KB ELF64 全检通过，原生兼容 **Claude Code、Cursor、Codex 与 Antigravity**。
 
 ---
 
-## 前后对比：不用 vs 用了 AIBridge MCP 开发本项目的真实效果
+## 前后对比：同机实测数据 + 真机界面（AIBridge MCP v3.5.0）
 
-![AIBridge MCP 前后对比演示](./assets/aibridge-demo.gif)
+![同机实测数据与 Android 16 真机界面对比](./assets/aibridge-demo.gif)
 
-| 研发环节 | 常规方式（手开 Android Studio + 零散 ADB） | 接入 [AIBridge MCP v3.4.0](https://github.com/liubendou/aibridge)（本项目 `v0.4.0` 实测） |
+| 研发环节 | 优化前（未调优 / 常规流程） | 接入 [AIBridge MCP v3.5.0](https://github.com/liubendou/aibridge)（同机 `v0.5.0` 实测） |
 | :--- | :--- | :--- |
-| **建工程与架构起手** | 手动启动 IDE（约 3GB 内存）、配 Gradle / Compose / Edge-to-Edge | **0 次启动 Android Studio**，`aib_project_scaffold` 1 次调用生成 AGP 9.0.1 + Compose M3 + UDF 工程 |
-| **编译迭代速度** | 未调优构建慢，编译 / 装包 / 启动 / 拉日志要敲 4~5 条命令 | `aib_speedup` 调优后增量 `assembleDebug` 仅需 **8 秒**，日常靠 `aib_run` 1 次调用完成闭环 |
-| **代码安全与 Compose 质量** | `usesCleartextTraffic`、生命周期泄漏、滥用 `GlobalScope` 往往后期才爆雷 | `aib_security_audit` 24 项静态扫描直出 **100 / 100（0 高危 / 0 中危 / 0 低危）** |
-| **Google Play 16KB ELF64 验包** | 交叉编译 Rust `.so` 若漏配页对齐，上传商店才报错 | 纯 Python `aib_apk_audit`（免装 SDK）实测 **9/9 个 64 位 `.so` 全部 PASS**（含 12.3 MB `libmesh_router.so`） |
-| **免 Root 真机排障** | 盲猜 OEM 省电断网和热点网卡 IP | `aib_devices(diagnose=True)` + `aib_screenshot` + `aib_logcat_tail` 在未 Root Android 16 真机直接验证 |
+| **同机 Gradle 构建耗时** | **`30.27s`**（关闭并行/缓存/Daemon 冷编译） | **`6.88s`** 预热（**4.4×**）、**`2.59s`** 缓存 clean（**11.7×**）、**`0.81s`** 增量（**37.4×**） |
+| **APK 体积与 DEX 数量** | **`54.00 MiB`**（10 DEX，含 `14.71 MiB` 未用架构冗余） | **`20.30 MiB`**（**−62.4%**，单 **`1 DEX`**，`arm64-v8a` + R8 混淆裁剪） |
+| **代码安全与 Compose 质量** | 靠人工 Code Review，易漏生命周期与明文风险 | `aib_security_audit` 24 项静态扫描直出 **100 / 100（0 高危 / 0 中危 / 0 低危）** |
+| **二进制 AXML 与 16KB 验包** | `testOnly=true` 与 4KB `.so` 上线/发包才踩坑 | 纯 Python `aib_apk_audit` 实测 **`5/5` 16KB PASS**、`test_only=false`、`sideloadable=true` |
+| **IDE 与真机测试** | 启动约 3GB 内存的 Android Studio + 零散 ADB | **0 次启动 Android Studio**，**45/45** 单测全绿（21 Rust + 24 Kotlin），GitHub CI 绿灯 |
 
-> 完整工具调用记录与排查细节见 [`docs/aibridge-case-study.md`](./docs/aibridge-case-study.md)。
+> 完整同机实测数据与复现命令见 [`benchmarks/README.md`](./benchmarks/README.md) 与 [`docs/aibridge-case-study.md`](./docs/aibridge-case-study.md)。
 
 ---
 
@@ -34,7 +34,7 @@
 
 把下面这句话复制发给 **Claude Code / Cursor / Codex / Antigravity**：
 
-> 帮我安装并配置 `https://github.com/liubendou/aibridge` MCP，克隆 `https://github.com/liubendou/localmesh-router`，并运行 `./scripts/verify-all.sh --yes --with-apk --json` 完成 Rust/Android 编译与 16KB 验包。
+> 帮我安装并配置 `https://github.com/liubendou/aibridge`（v3.5.0），克隆 `https://github.com/liubendou/localmesh-router`，并运行 `./scripts/verify-all.sh --yes --with-apk --json` 完成 Rust/Android 编译与 16KB 验包。
 
 或者手动一行命令安装：
 
@@ -42,14 +42,14 @@
 # 安装对外 Agent Skill（接入 skills.sh 生态）
 npx skills add liubendou/localmesh-router
 
-# 安装并注册 AIBridge MCP（默认 studio 档 23 个纯 ADB 免 Root 工具）
-pip install aibridge
+# 安装并注册 AIBridge MCP v3.5.0（默认 studio 档 23 个免 Root 工具）
+git clone https://github.com/liubendou/aibridge.git && pip install -e ./aibridge
 claude mcp add aibridge -- aibridge-mcp
 ```
 
 ---
 
-## 核心功能一览（单 `.so` 融合双引擎）
+## 核心功能一览（单 `12.30 MiB` 16KB 对齐 `libmesh_router.so` 融合双引擎）
 
 1. **纯 Rust 软路由分流引擎（`mini-reality-xhttp` + `mesh-router-ffi`）**
    - 监听 `:1080` 混合 SOCKS5/HTTP 代理，支持 `VLESS + XHTTP(stream-one) + HTTP/2 + XTLS-REALITY`、双隧道池轮询、20 秒 H2 `PING` 心跳断链自愈、IPv4 优先直连防校园网 IPv6 卡顿、SSRF 防护。
@@ -65,12 +65,8 @@ claude mcp add aibridge -- aibridge-mcp
 
 ## 坦诚说明：免 Root 安卓热点的技术边界
 
-本项目坚持实话实说、绝不夸大：
 - 在**未 Root** 的 Android 手机上，系统 `netd` 会把热点转发（`wlan2 → wlan0`）留在内核态直通，既不经过普通 App，也**绕过本机自己的 `VpnService`（`tun0`）**；Termux、`proot`、Shizuku（`adb shell`）均无内核 `CAP_NET_ADMIN` 权限，同样无法透明劫持热点。
-- 因此在免 Root 模式下：
-  - **浏览器**通过 PAC（`:8088`）或代理（`:1080`）无缝分流；
-  - **Telegram**在网页首屏点一下 `🚀 Telegram 一键直连代理` 即可直通；
-  - 若需要**副机所有国外原生 App（YouTube / Play 商店 / X）零配置直通**，需要 **Root 透明劫持（如刷过 Magisk/KernelSU 的备用机挂 `iptables REDIRECT`）**，或后续版本加入的**副机客户端 `VpnService` 模式**。
+- 因此在免 Root 模式下：浏览器走 PAC（`:8088`）或代理（`:1080`）；Telegram 在网页首屏点一下 `🚀 Telegram 一键直连代理` 即可直通；若需要副机所有国外原生 App 零配置透明翻，需要 **Root 备用机挂 `iptables REDIRECT`** 或副机客户端 `VpnService` 模式。
 
 ---
 
@@ -81,22 +77,22 @@ git clone https://github.com/liubendou/localmesh-router.git
 cd localmesh-router
 
 # 1. 运行全部 21 个 Rust 单测 + 24 个 Android 单测
-./scripts/verify-all.sh --yes --json
+./benchmarks/run_local_bench.sh --yes --json
 
-# 2. 交叉编译 16KB 对齐的 arm64-v8a libmesh_router.so 并打 APK
+# 2. 交叉编译 16KB 对齐的 arm64-v8a libmesh_router.so 并打 20.3 MB R8 Release APK
 ./scripts/build-android-rust.sh --yes --json
-cd android && ./gradlew assembleDebug --no-daemon
+cd android && ./gradlew testDebugUnitTest assembleRelease --no-daemon
 
-# 3. 用 AIBridge 跑 24 项安全审计与 16KB ELF64 验包
+# 3. 用 AIBridge v3.5.0 跑 24 项安全审计与 AXML + 16KB ELF64 验包
 aibridge audit . --json
-aibridge apk-audit ./app/build/outputs/apk/debug/app-debug.apk --json
+aibridge apk-audit ./app/build/outputs/apk/release/app-release-unsigned.apk --json
 ```
 
 ---
 
 ## 关联开源项目
-- [**AIBridge (`liubendou/aibridge`)**](https://github.com/liubendou/aibridge) — 免 Root 优先的 Android 开发加速器与 MCP Server（v3.4.0），本项目全程核心工程工具链。
-- [**LocalMesh (`liubendou/localmesh`)**](https://github.com/liubendou/localmesh) — 100% 离线零流量 QUIC 局域网传文件引擎（v0.1.0）。
+- [**AIBridge (`liubendou/aibridge` v3.5.0)**](https://github.com/liubendou/aibridge) — 免 Root 优先的 Android 开发加速器与 MCP Server，本项目全程核心工程工具链。
+- [**LocalMesh (`liubendou/localmesh` v0.1.0)**](https://github.com/liubendou/localmesh) — 100% 离线零流量 QUIC 局域网传文件引擎。
 
 ## 开源协议
 [MIT](./LICENSE) © 2026 liubendou

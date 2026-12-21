@@ -2,6 +2,13 @@
 
 All notable changes to **LocalMesh Router** are documented in this file.
 
+## [0.5.0] - 2026-12-21
+### Optimized
+- **62.4% APK Size Reduction (`54.00 MiB` → `20.30 MiB`, `10 DEX` → `1 DEX`)**: Filtered `ndk { abiFilters += listOf("arm64-v8a") }` (eliminating `14.71 MiB` of unused `x86_64`/`armeabi-v7a` `.so` bloat flagged by AIBridge v3.5.0's `APK-06-EMULATOR-ABI-BLOAT`) and verified full R8 minification & resource shrinking (`assembleRelease`) with explicit JNI keep rules in `android/app/proguard-rules.pro`.
+- **Reproducible Same-Machine Benchmarks**: Measured cold unoptimized Gradle build (`30.27s`) vs. AIBridge `aib_speedup` tuned warm build (`6.88s`, **4.4×**), cached clean build (`2.59s`, **11.7×**), and incremental build (`0.81s`, **37.4×**).
+- **Verified with AIBridge MCP v3.5.0**: Release APK passes `aib_security_audit` (`100/100`) and pure-Python AXML + ELF64 `aib_apk_audit` (`test_only=false`, `debuggable=false`, `sideloadable=true`, `5/5` 64-bit `.so` 16KB aligned, `0` findings).
+- **Upgraded Visual Showcase**: Replaced text-only GIF and social card with real Android 16 device UI + same-machine hard-number Before/After visuals.
+
 ## [0.4.0] - 2026-12-21
 ### Added
 - **Subnet-Aware mDNS (`mesh.local` / `lm.local`)**: Matches caller subnet first (e.g. hotspot `wlan2` over upstream `wlan0`) and re-scans/re-joins multicast every 5s when hotspots are enabled after service startup.

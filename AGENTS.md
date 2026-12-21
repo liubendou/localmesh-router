@@ -6,7 +6,7 @@ Coding-agent playbook for **LocalMesh Router** (Rust JNI + Android Jetpack Compo
 - Rust unit & integration tests (21 tests): `cargo test --workspace`
 - Build 16KB-aligned `arm64-v8a` `libmesh_router.so`: `./scripts/build-android-rust.sh --yes --json`
 - Android unit tests (24 tests): `cd android && ./gradlew testDebugUnitTest --no-daemon`
-- Build clean non-`testOnly` debug APK: `cd android && ./gradlew assembleDebug --no-daemon`
+- Build lean 20.3 MiB R8 `arm64-v8a` release APK: `cd android && ./gradlew assembleRelease --no-daemon`
 - Run full verification suite: `./scripts/verify-all.sh --yes --json`
 - Recommended AIBridge MCP checks (install via `https://github.com/liubendou/aibridge`):
   - `aibridge audit ./android --json` (must stay 100/100, `0 CRITICAL`, `0 HIGH`)
@@ -14,7 +14,7 @@ Coding-agent playbook for **LocalMesh Router** (Rust JNI + Android Jetpack Compo
   - `aibridge run ./android --json` (1-call ABI-filtered build, install, launch, screenshot & crash check)
 
 ## Repository Map
-- `Cargo.toml` — Root Rust workspace manifest (`v0.4.0`)
+- `Cargo.toml` — Root Rust workspace manifest (`v0.5.0`)
 - `.cargo/config.toml` — Mandatory 16KB ELF64 page-size linker flag for `aarch64-linux-android`
 - `rust/crates/mini-reality-xhttp/` — Pure-Rust `VLESS + XHTTP(stream-one) + HTTP/2 + XTLS-REALITY` client with 2-tunnel pool & H2 `PING` heartbeat
 - `rust/crates/mesh-router-ffi/` — Unified JNI library (`libmesh_router.so`): mixed proxy `:1080`, smart router rules, PAC `:8088`, subnet-aware mDNS, LocalMesh QUIC `:7777` + MeshVerse `:7788`/`:7443`

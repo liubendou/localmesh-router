@@ -1,66 +1,69 @@
-# Case Study: Building & Auditing LocalMesh Router End-to-End with AIBridge MCP v3.4.0 (0 Android Studio Launches)
+# Case Study: Building, Slimming & Auditing LocalMesh Router End-to-End with AIBridge MCP v3.5.0 (0 Android Studio Launches)
 
-This document records the exact, reproducible engineering evidence of how [**AIBridge (`liubendou/aibridge` v3.4.0)**](https://github.com/liubendou/aibridge) powered the entire lifecycle of **LocalMesh Router (`v0.1.0` -> `v0.4.0`)** on a stock, locked-bootloader, **unrooted Android 16 phone** without opening Android Studio once.
-
----
-
-## 1. The Challenge
-Building a production-grade hybrid **Rust JNI + Kotlin Jetpack Compose** Android app typically triggers five major friction points for AI coding agents:
-1. **Heavy IDE lock-in**: Bootstrapping AGP 9 + Kotlin 2.2 + Compose BOM + Material 3 + Edge-to-Edge correctly without Android Studio wizards.
-2. **Slow inner loop**: Cold Gradle syncs and multi-step `gradlew` + `adb install` + `am start` + `logcat` + `screencap` ping-pong burning minutes and context tokens.
-3. **Silent security & Compose regressions**: Cleartext flags, `GlobalScope`, un-immutable lists causing recomposition jank, or unsafe intent/file handling.
-4. **Google Play API 35+ 16KB page-size mandate**: Cross-compiled Rust `.so` binaries silently default to 4KB alignment unless explicitly linked with `-Wl,-z,max-page-size=16384` and verified at both the ELF64 `PT_LOAD` and APK ZIP offset layers.
-5. **Unrooted OEM real-device quirks**: Vendor battery killers, multi-user ADB errors (`user 666`), and hotspot interface classification (`wlan2` vs `wlan0`).
+This document records the exact, same-machine engineering telemetry from building **LocalMesh Router (`v0.1.0` -> `v0.5.0`)** on a stock, locked-bootloader, **unrooted Android 16 phone** without opening Android Studio once — and how real-world friction during `v0.1.0`–`v0.4.0` directly drove [**AIBridge `v3.5.0`**](https://github.com/liubendou/aibridge).
 
 ---
 
-## 2. Exact AIBridge Tools Used & Measured Outcomes
+## 1. Real Same-Machine Before vs. After Measurements
 
-| Phase | AIBridge Tool (`--profile studio`, unrooted) | Measured Result on `localmesh-router` |
+| Engineering Metric | Before | After (`AIBridge v3.5.0` + `v0.5.0`) | Delta |
+| :--- | :---: | :---: | :---: |
+| **Gradle Debug Build Time (JDK 21)** | `30.27s` (cold unoptimized) | **`6.88s`** warm / **`2.59s`** cached clean / **`0.81s`** inc | **4.4× – 37.4× faster** |
+| **APK Size & DEX Count** | `54.00 MiB` (`10 DEX`, `14.71 MiB` non-arm64 bloat) | **`20.30 MiB`** (`1 DEX`, `arm64-v8a` + R8) | **−62.4% size · −90% DEX** |
+| **Static Security & Compose Audit** | Manual review | **`100 / 100`** (`0 CRITICAL · 0 HIGH · 0 MED · 0 LOW`) | 24-point gate |
+| **Binary Manifest & 16KB ELF64 Check** | Missed `testOnly` & `x86_64` bloat until manual test | **`5 / 5` 16KB PASS · `test_only=false` · `sideloadable=true`** | Pure-Python AXML + ELF64 |
+| **Android Studio Launches** | Required (~3 GB RAM) | **`0`** | 100% terminal + MCP |
+
+---
+
+## 2. Exact AIBridge v3.5.0 Tools Used & How Field Bugs Improved AIBridge
+
+| Phase | AIBridge v3.5.0 Tool (`--profile studio`) | Real Outcome & v3.5.0 Enhancement |
 | :--- | :--- | :--- |
-| **1. Spec & Scaffold** | `android-indie-flow` skill + `aib_project_scaffold` | Generated clean AGP 9.0.1 / Gradle 9.2.0 / Kotlin 2.2.10 / Compose BOM 2025.12.01 / Edge-to-Edge project with UDF architecture in 1 call. |
-| **2. Build Speedup** | `aib_speedup` | Configured parallel builds, Gradle caching, Kotlin caching, non-transitive R classes, and tuned JVM heap — incremental `assembleDebug` finished in **8 seconds**. |
-| **3. Static Security & Perf Gate** | `aib_security_audit` (24-point check) | Audited Compose stability (`@Immutable`, `ImmutableList`), lifecycle collection (`collectAsStateWithLifecycle`), cleartext policy, and secret hygiene -> **100 / 100 (`0 CRITICAL`, `0 HIGH`, `0 MEDIUM`, `0 LOW`)**. |
-| **4. 16KB ELF64 + ZIP Binary Verification** | `aib_apk_audit` (pure Python, zero SDK needed) | Audited all **9 64-bit `.so` binaries** inside the 54.0 MiB APK, including our custom **12.3 MiB Rust JNI `libmesh_router.so`**: `elf_min_p_align = 16384`, `zip_16k_ok = true`, `all_16kb_aligned = true`, `finding_count = 0`. |
-| **5. Real Unrooted Android 16 QA** | `aib_devices(diagnose=True)`, `aib_screenshot`, `aib_logcat_tail` | Verified live UI rendering, 4-tab layout, hotspot detection, and live proxy + MeshVerse endpoints on stock unrooted Android 16 hardware. |
+| **1. Env & Native JNI Check** | `aib_env_doctor` | Verified JDK 21, Android SDK, and (new in v3.5.0) **`native_jni` check** confirming NDK `29.0.14206865`, `rustc`/`cargo`, and `aarch64-linux-android` target. |
+| **2. Project Scaffold** | `aib_project_scaffold` | Generated AGP 9.0.1 + Compose M3 + Edge-to-Edge UDF app in 1 call. v3.5.0 adds **`with_rust_jni=True`** generating a 100/100 audited 16KB Rust JNI template out of the box. |
+| **3. Build Speedup** | `aib_speedup` | Cut Gradle build from **`30.27s` -> `6.88s`** (`2.59s` cached clean, `0.81s` incremental). |
+| **4. Static Audit** | `aib_security_audit` | Scored **100 / 100** (`0` findings across all 24 security, lifecycle, Compose stability, and R8 rules). |
+| **5. Binary AXML + 16KB Audit** | `aib_apk_audit` | Pure-Python binary AXML parser (new in v3.5.0) catches `APK-05-TEST-ONLY` and `APK-06-EMULATOR-ABI-BLOAT`, guiding our **54.0 -> 20.3 MiB** slimming while confirming **5/5** 64-bit `.so` libraries (including `12.30 MiB` `libmesh_router.so`) pass 16KB ELF64 + ZIP alignment. |
+| **6. Unrooted OEM QA** | `aib_apk_install`, `aib_run`, `aib_devices` | v3.5.0 adds `--user 0` (fixes vivo OriginOS `user 666`), install timeout + `fallback_push_download=True`, `sideloadable=True` builds, and live `assert_ui_contains` UI-tree assertions. |
 
 ---
 
-## 3. Sample Raw `aib_apk_audit` Output (v0.4.0)
+## 3. Raw `AIBridge v3.5.0` `aib_apk_audit` Output (`v0.5.0` R8 Release APK)
 
 ```json
 {
   "ok": true,
   "format": "apk",
-  "size_mib": 54.0,
-  "dex_count": 10,
-  "native_64bit_so_count": 9,
+  "size_bytes": 21291150,
+  "size_mib": 20.3,
+  "dex_count": 1,
+  "abis": ["arm64-v8a"],
+  "test_only": false,
+  "debuggable": false,
+  "sideloadable": true,
+  "native_64bit_so_count": 5,
   "all_16kb_aligned": true,
-  "finding_count": 0,
-  "native_64bit_libs_sample": {
-    "entry": "lib/arm64-v8a/libmesh_router.so",
-    "size_bytes": 12901736,
-    "compressed": false,
-    "elf_min_p_align": 16384,
-    "elf_16k_ok": true,
-    "zip_16k_ok": true
-  }
+  "finding_count": 0
 }
 ```
 
 ---
 
-## 4. Try AIBridge on Your Own Android Project
+## 4. Try AIBridge v3.5.0 on Your Own Android / Rust JNI Project
 
 ```bash
-pip install aibridge
+git clone https://github.com/liubendou/aibridge.git && cd aibridge && pip install -e .
 claude mcp add aibridge -- aibridge-mcp
 
-# Run on any existing Android repo (no root required):
+# Scaffold a 16KB-aligned Rust JNI + Jetpack Compose app in 1 call:
+aibridge scaffold --name MyRustApp --package com.example.rustapp --out ./MyRustApp --with-rust-jni
+
+# Or speed up & audit an existing project:
 aibridge doctor --json
 aibridge speedup ./YourApp --apply --json
 aibridge audit ./YourApp --json
-aibridge apk-audit ./YourApp/app/build/outputs/apk/debug/app-debug.apk --json
+aibridge apk-audit ./YourApp/app/build/outputs/apk/release/app-release.apk --json
 ```
 
 Repository: [**https://github.com/liubendou/aibridge**](https://github.com/liubendou/aibridge) (MIT License)
