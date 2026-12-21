@@ -1,0 +1,30 @@
+# Build outputs & native artifacts
+/target/
+/rust/target/
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/local.properties
+/android/app/src/main/jniLibs/
+*.apk
+*.aab
+*.so
+
+# IDE & OS
+*.iml
+.idea/
+.vscode/
+.DS_Store
+
+# Secrets & keystores
+.env
+.env.*
+keystore.properties
+*.keystore
+*.jks
+*.pem
+*.key
+
+# Logs & caches
+*.log
+__pycache__/

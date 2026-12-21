@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "aibridge": {
+      "command": "aibridge-mcp",
+      "args": ["--profile", "studio"]
+    }
+  }
+}

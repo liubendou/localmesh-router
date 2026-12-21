@@ -1,0 +1,5 @@
+[target.aarch64-linux-android]
+# Google Play API 35+ mandatory 16KB ELF64 page alignment.
+# The NDK linker and archiver are injected via environment variables by
+# scripts/build-android-rust.sh so no machine-specific paths are hardcoded here.
+rustflags = ["-C", "link-arg=-Wl,-z,max-page-size=16384"]

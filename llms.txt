@@ -1,0 +1,12 @@
+# LocalMesh Router
+
+> Open-source unrooted Android 5GHz soft-router (pure-Rust VLESS+XHTTP+REALITY) and offline LocalMesh QUIC + MeshVerse LAN intranet, built and audited end-to-end with AIBridge MCP (v3.4.0) without opening Android Studio. Compatible with Claude Code, Cursor, Codex, and Antigravity via MCP and Agent Skills.
+
+## Core Documentation
+- [README (English)](https://github.com/liubendou/localmesh-router/blob/main/README.md): Overview, AIBridge Before/After proof, architecture, and comparison tables
+- [README (简体中文)](https://github.com/liubendou/localmesh-router/blob/main/README.zh-CN.md): 中文完整说明与 AIBridge 实测效果拆解
+- [AIBridge Case Study](https://github.com/liubendou/localmesh-router/blob/main/docs/aibridge-case-study.md): Exact tool calls, timings, and audit outputs from building this app without Android Studio
+- [Agent Skill](https://github.com/liubendou/localmesh-router/blob/main/skills/localmesh-router/SKILL.md): Installable skill via `npx skills add liubendou/localmesh-router`
+- [Benchmarks & Verification](https://github.com/liubendou/localmesh-router/blob/main/benchmarks/README.md): Reproducible test suite, build timings, 100/100 security audit, and 16KB ELF64 results
+- [Companion MCP Server — AIBridge](https://github.com/liubendou/aibridge): Unrooted-first Android dev accelerator & MCP server (23 studio tools)
+- [Core Mesh Engine — LocalMesh](https://github.com/liubendou/localmesh): Offline zero-cellular QUIC file transfer engine

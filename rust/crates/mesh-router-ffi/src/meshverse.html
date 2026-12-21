@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MeshVerse · 末日离线迷你互联网</title>
+<style>
+:root{
+  --bg:#060A13;--surface:#0D1526;--surface2:#142038;--line:#1E2E4E;
+  --text:#E6EEF9;--muted:#7F93B8;--cyan:#00E5FF;--emerald:#10B981;
+  --amber:#F59E0B;--rose:#F43F5E;--radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:rgba(13,21,38,.96);border-bottom:1px solid var(--line);flex-shrink:0}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.logo{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#00E5FF,#10B981);display:grid;place-items:center;color:#05101A;font-weight:900;font-size:14px;flex-shrink:0}
+.brand-t{font-weight:800;font-size:14px;letter-spacing:.2px;white-space:nowrap}
+.brand-s{font-size:9px;color:var(--cyan);white-space:nowrap}
+.hdr-right{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.pill{padding:4px 8px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid var(--line);background:var(--surface2);color:var(--text);cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.pill.live{border-color:rgba(16,185,129,.45);color:var(--emerald)}
+.pill.mesh{border-color:rgba(0,229,255,.45);color:var(--cyan)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--emerald);box-shadow:0 0 6px var(--emerald)}
+.dot.off{background:var(--rose);box-shadow:none}
+.quick-hub{display:flex;flex-direction:column;gap:6px;padding:8px 12px;background:#0A1324;border-bottom:1px solid var(--line);flex-shrink:0}
+.quick-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.quick-btn{flex:1;min-width:110px;padding:9px 10px;border-radius:10px;font-size:12px;font-weight:800;text-align:center;text-decoration:none;cursor:pointer;border:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.quick-btn.drop{background:linear-gradient(135deg,#00E5FF,#10B981);color:#04120E}
+.quick-btn.tg{background:#229ED9;color:#fff}
+.quick-btn.pac{background:var(--surface2);color:var(--cyan);border:1px solid rgba(0,229,255,.35)}
+.quick-btn.apk{background:rgba(245,158,11,.16);color:#FCD34D;border:1px solid rgba(245,158,11,.45)}
+.quick-note{font-size:10px;color:var(--muted);line-height:1.35}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px 12px;background:var(--surface);border-bottom:1px solid var(--line);flex-shrink:0}
+.tab{padding:7px 4px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.tab.active{background:rgba(0,229,255,.12);border-color:rgba(0,229,255,.4);color:var(--cyan)}
+main{flex:1;min-height:0;position:relative;overflow:hidden}
+.panel{position:absolute;inset:0;display:none;flex-direction:column;padding:9px 12px;gap:8px;overflow:hidden}
+.panel.active{display:flex}
+.peers-bar{display:flex;align-items:center;gap:6px;overflow-x:auto;padding-bottom:2px;flex-shrink:0}
+.peer-chip{padding:3px 8px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);font-size:11px;color:var(--text);white-space:nowrap}
+.peer-chip.me{border-color:rgba(0,229,255,.5);color:var(--cyan)}
+.peer-chip.voice{border-color:rgba(16,185,129,.6);color:var(--emerald)}
+.chat-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:4px}
+.msg{max-width:88%;padding:8px 11px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);align-self:flex-start;word-break:break-word}
+.msg.me{align-self:flex-end;background:rgba(0,229,255,.12);border-color:rgba(0,229,255,.35)}
+.msg.sys{align-self:center;background:transparent;border:none;color:var(--muted);font-size:11px;padding:2px 6px}
+.msg-meta{font-size:10px;color:var(--muted);margin-bottom:3px;display:flex;gap:8px;align-items:center}
+.msg-body{font-size:14px;line-height:1.45}
+.copy-mini{padding:1px 6px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--cyan);font-size:10px;cursor:pointer}
+.drop-card{background:var(--surface);border:1px solid rgba(16,185,129,.4);border-radius:12px;padding:8px;margin-top:4px;display:flex;flex-direction:column;gap:6px}
+.drop-card img{max-width:240px;max-height:180px;border-radius:8px;object-fit:cover;border:1px solid var(--line)}
+.composer{display:flex;gap:6px;flex-shrink:0;align-items:center}
+input[type=text]{flex:1;min-width:0;padding:10px 11px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:14px;outline:none}
+input:focus{border-color:var(--cyan)}
+.btn{padding:10px 13px;border-radius:11px;border:none;background:var(--cyan);color:#04101A;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.btn.sec{background:var(--surface2);color:var(--text);border:1px solid var(--line)}
+.btn.em{background:var(--emerald);color:#04120B}
+.btn.warn{background:var(--amber);color:#1A1002}
+.btn.danger{background:var(--rose);color:#fff}
+.drop-zone{border:2px dashed rgba(0,229,255,.4);border-radius:var(--radius);padding:16px;text-align:center;background:rgba(0,229,255,.04);cursor:pointer;flex-shrink:0}
+.drop-zone:hover{background:rgba(0,229,255,.09)}
+.drops-grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:9px;align-content:start}
+.file-tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.file-tile img{width:100%;height:104px;object-fit:cover;border-radius:8px;background:#000}
+.file-name{font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-size{font-size:11px;color:var(--muted)}
+.canvas-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex-shrink:0}
+.swatch{width:24px;height:24px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.swatch.active{border-color:#fff;transform:scale(1.12)}
+.canvas-wrap{flex:1;min-height:0;border-radius:var(--radius);border:1px solid var(--line);background:#0A1120;overflow:hidden;touch-action:none;position:relative}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+.voice-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:11px;overflow-y:auto}
+.banner{padding:10px 12px;border-radius:12px;border:1px solid rgba(245,158,11,.5);background:rgba(245,158,11,.1);color:#FCD34D;font-size:12px;line-height:1.5;display:flex;flex-direction:column;gap:8px}
+.ptt-btn{padding:20px;border-radius:16px;font-size:16px;font-weight:800;border:2px solid rgba(16,185,129,.55);background:rgba(16,185,129,.12);color:var(--emerald);cursor:pointer;user-select:none;text-align:center}
+.ptt-btn.talking{background:var(--emerald);color:#04120B;box-shadow:0 0 24px rgba(16,185,129,.6)}
+.hint{font-size:11px;color:var(--muted);line-height:1.45}
+.progress{height:6px;border-radius:999px;background:var(--surface2);overflow:hidden;display:none;flex-shrink:0}
+.progress>div{height:100%;width:0%;background:linear-gradient(90deg,var(--cyan),var(--emerald));transition:width .1s}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">M</div>
+    <div>
+      <div class="brand-t">MeshVerse</div>
+      <div class="brand-s">ZERO-INTERNET LAN HUB</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <span class="pill live" id="statusPill"><span class="dot off" id="statusDot"></span><span id="onlineText">连接中</span></span>
+    <button class="pill" id="nickBtn" title="点击修改代号">…</button>
+    <a class="pill mesh" href="/mesh">📡 控制台</a>
+  </div>
+</header>
+
+<!-- Top 1-second action bar -->
+<section class="quick-hub">
+  <div class="quick-row">
+    <label class="quick-btn drop">
+      ⚡ 一秒传文件 / 发照片
+      <input type="file" id="heroFile" hidden multiple>
+    </label>
+    <a class="quick-btn tg" id="tgProxyBtn" href="#">🚀 Telegram 一键直连代理</a>
+  </div>
+  <div class="quick-row">
+    <button class="quick-btn pac" id="copyPacBtn">🌐 复制 PAC 自动代理地址</button>
+    <a class="quick-btn apk" id="apkBtn" href="/api/verse/app.apk" download="LocalMeshRouter.apk" style="display:none">📲 零流量装本 App</a>
+  </div>
+  <div class="quick-note" id="proxyHint">未 Root 热点下：Telegram 点上方一键连接；浏览器/电脑填 PAC 自动代理（仅谷歌/TG等国外软件走代理）。</div>
+</section>
+<div class="progress" id="uploadProg"><div id="uploadBar"></div></div>
+
+<nav>
+  <button class="tab active" data-tab="chat">💬 暗室</button>
+  <button class="tab" data-tab="drop">📦 空投墙</button>
+  <button class="tab" data-tab="board">🎨 画板</button>
+  <button class="tab" data-tab="voice">🎙️ 对讲</button>
+</nav>
+
+<main>
+  <!-- 1. Chat & quick clipboard -->
+  <section class="panel active" id="tab-chat">
+    <div class="peers-bar" id="peersBar"></div>
+    <div class="chat-list" id="chatList"></div>
+    <div class="composer">
+      <label class="btn sec" style="padding:10px 11px;cursor:pointer" title="快速投送文件">
+        ＋<input type="file" id="quickFile" hidden multiple>
+      </label>
+      <input type="text" id="chatInput" placeholder="输入消息或粘贴文字直达对方剪贴板…" maxlength="2000">
+      <button class="btn" id="sendBtn">发送</button>
+    </div>
+  </section>
+
+  <!-- 2. AirDrop Wall -->
+  <section class="panel" id="tab-drop">
+    <label class="drop-zone" id="dropZone">
+      <div style="font-size:15px;font-weight:800;color:var(--cyan)">点击或拖放文件到公共空投墙</div>
+      <div class="hint" style="margin-top:4px">局域网满速传输 · 零流量 · BLAKE3 校验 · 图片支持内联预览</div>
+      <input type="file" id="dropFileInput" hidden multiple>
+    </label>
+    <div class="drops-grid" id="dropsGrid"></div>
+  </section>
+
+  <!-- 3. Collaborative Canvas -->
+  <section class="panel" id="tab-board">
+    <div class="canvas-tools">
+      <button class="swatch active" data-color="#00E5FF" style="background:#00E5FF" aria-label="青色"></button>
+      <button class="swatch" data-color="#10B981" style="background:#10B981" aria-label="翡翠"></button>
+      <button class="swatch" data-color="#F59E0B" style="background:#F59E0B" aria-label="琥珀"></button>
+      <button class="swatch" data-color="#F43F5E" style="background:#F43F5E" aria-label="霓红"></button>
+      <button class="swatch" data-color="#FFFFFF" style="background:#FFFFFF" aria-label="纯白"></button>
+      <input type="range" id="brushSize" min="1" max="14" value="3" style="width:76px">
+      <button class="btn sec" id="clearCanvasBtn" style="padding:6px 10px;font-size:12px">清屏</button>
+      <button class="btn em" id="saveCanvasBtn" style="padding:6px 10px;font-size:12px">导出 PNG</button>
+    </div>
+    <div class="canvas-wrap"><canvas id="boardCanvas"></canvas></div>
+  </section>
+
+  <!-- 4. Zero-Server LAN WebRTC Voice -->
+  <section class="panel" id="tab-voice">
+    <div class="voice-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <div>
+          <div style="font-size:16px;font-weight:800">零服务器局域网对讲 (WebRTC)</div>
+          <div class="hint">iceServers: [] · 完全断网直连 · 低延迟语音</div>
+        </div>
+        <button class="btn em" id="voiceJoinBtn">加入语音频道</button>
+      </div>
+      <div class="banner" id="httpsBanner" style="display:none">
+        <div>当前为明文 HTTP，浏览器安全策略限制了麦克风权限。请一键切换到本地 HTTPS 镜像（首次需点击「继续访问/信任自签证书」）：</div>
+        <button class="btn warn" id="switchHttpsBtn" style="align-self:flex-start">切换到 HTTPS 开启语音</button>
+      </div>
+      <button class="ptt-btn" id="pttBtn" disabled>按住对讲 (PTT)</button>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="btn sec" id="micToggleBtn" disabled style="flex:1">切换常开麦</button>
+        <span class="hint" id="voiceStatus">未加入语音频道</span>
+      </div>
+      <div id="voicePeers" class="peers-bar"></div>
+      <div id="remoteAudios"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  let ws = null;
+  let myId = '';
+  let myNick = 'Anon';
+  let httpsPort = 0;
+  let peers = [];
+  let strokeHistory = [];
+  let color = '#00E5FF';
+  let drawing = false;
+  let lastPt = null;
+  let inVoice = false;
+  let micOpen = false;
+  let localStream = null;
+  const rtcPeers = new Map();
+
+  const $ = (id) => document.getElementById(id);
+
+  // Configure TG one-tap proxy link & PAC copy button based on current host
+  const host = location.hostname || 'mesh.local';
+  const pacUrl = `http://${host}:8088/proxy.pac`;
+  const tgUrl = `tg://socks?server=${encodeURIComponent(host)}&port=1080`;
+  $('tgProxyBtn').href = tgUrl;
+  $('copyPacBtn').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(pacUrl);
+      $('copyPacBtn').textContent = '✅ 已复制 PAC 地址';
+    } catch {
+      prompt('复制以下 PAC 自动代理地址：', pacUrl);
+    }
+    setTimeout(() => { $('copyPacBtn').textContent = '🌐 复制 PAC 自动代理地址'; }, 1800);
+  };
+
+  // Probe server info for APK availability
+  fetch('/api/verse/info').then(r => r.json()).then(d => {
+    if (d && d.apk_available) {
+      $('apkBtn').style.display = 'inline-flex';
+    }
+    if (d && d.https_port) {
+      httpsPort = d.https_port;
+      updateHttpsBanner();
+    }
+  }).catch(() => {});
+
+  // Tab navigation
+  function activateTab(name) {
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+    if (name === 'board') resizeCanvas();
+    if (name === 'drop') loadDrops();
+  }
+  document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => activateTab(b.dataset.tab)));
+  if (location.hash === '#voice') activateTab('voice');
+
+  function updateHttpsBanner() {
+    const banner = $('httpsBanner');
+    if (!window.isSecureContext && httpsPort > 0) {
+      banner.style.display = 'flex';
+      $('switchHttpsBtn').textContent = `切换至 https://${location.hostname}:${httpsPort}/#voice`;
+      $('switchHttpsBtn').onclick = () => {
+        location.href = `https://${location.hostname}:${httpsPort}/#voice`;
+      };
+    } else if (!window.isSecureContext) {
+      banner.style.display = 'flex';
+      $('switchHttpsBtn').style.display = 'none';
+    } else {
+      banner.style.display = 'none';
+    }
+  }
+
+  function wsUrl() {
+    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    return `${proto}//${location.host}/ws/verse`;
+  }
+  function sendWs(obj) {
+    if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj));
+  }
+  function connectWs() {
+    ws = new WebSocket(wsUrl());
+    ws.onopen = () => {
+      $('statusDot').classList.remove('off');
+      $('onlineText').textContent = '已在线';
+      const saved = localStorage.getItem('mv_nick');
+      if (saved) sendWs({ type: 'nick', nick: saved });
+    };
+    ws.onclose = () => {
+      $('statusDot').classList.add('off');
+      $('onlineText').textContent = '重连中';
+      setTimeout(connectWs, 1500);
+    };
+    ws.onmessage = (ev) => {
+      let msg;
+      try { msg = JSON.parse(ev.data); } catch { return; }
+      handleMessage(msg);
+    };
+  }
+
+  function fmtTime(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  }
+  function fmtSize(n) {
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    return (n / 1048576).toFixed(2) + ' MB';
+  }
+
+  function renderPeers() {
+    const bar = $('peersBar');
+    bar.textContent = '';
+    const vbar = $('voicePeers');
+    vbar.textContent = '';
+    $('onlineText').textContent = `${peers.length} 人在线`;
+    peers.forEach(p => {
+      const chip = document.createElement('span');
+      chip.className = 'peer-chip' + (p.id === myId ? ' me' : '') + (p.voice ? ' voice' : '');
+      chip.textContent = (p.voice ? '🎙 ' : '') + p.nick + (p.id === myId ? ' (我)' : '');
+      bar.appendChild(chip);
+      if (p.voice) vbar.appendChild(chip.cloneNode(true));
+    });
+  }
+
+  function appendChatMsg(msg) {
+    const list = $('chatList');
+    const el = document.createElement('div');
+    if (msg.type === 'drop' && msg.file) {
+      el.className = 'msg';
+      const meta = document.createElement('div');
+      meta.className = 'msg-meta';
+      meta.textContent = `📦 公共空投 · ${fmtTime(msg.ts)}`;
+      el.appendChild(meta);
+      el.appendChild(makeDropCard(msg.file));
+    } else if (msg.kind === 'sys') {
+      el.className = 'msg sys';
+      el.textContent = msg.text || '';
+    } else {
+      el.className = 'msg' + (msg.from === myId ? ' me' : '');
+      const meta = document.createElement('div');
+      meta.className = 'msg-meta';
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = msg.nick || 'Anon';
+      const timeSpan = document.createElement('span');
+      timeSpan.textContent = fmtTime(msg.ts);
+      const cpBtn = document.createElement('button');
+      cpBtn.className = 'copy-mini';
+      cpBtn.textContent = '复制';
+      cpBtn.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(msg.text || '');
+          cpBtn.textContent = '已复制';
+        } catch {
+          prompt('复制文字：', msg.text || '');
+        }
+        setTimeout(() => { cpBtn.textContent = '复制'; }, 1200);
+      };
+      meta.appendChild(nameSpan);
+      meta.appendChild(timeSpan);
+      meta.appendChild(cpBtn);
+      const body = document.createElement('div');
+      body.className = 'msg-body';
+      body.textContent = msg.text || '';
+      el.appendChild(meta);
+      el.appendChild(body);
+    }
+    list.appendChild(el);
+    list.scrollTop = list.scrollHeight;
+  }
+
+  function makeDropCard(file) {
+    const card = document.createElement('div');
+    card.className = 'drop-card';
+    if (file.is_image) {
+      const img = document.createElement('img');
+      img.src = file.url;
+      img.alt = file.name;
+      img.loading = 'lazy';
+      card.appendChild(img);
+    }
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px';
+    const info = document.createElement('div');
+    info.style.minWidth = '0';
+    const nm = document.createElement('div');
+    nm.className = 'file-name';
+    nm.textContent = file.name;
+    const sz = document.createElement('div');
+    sz.className = 'file-size';
+    sz.textContent = fmtSize(file.size || 0);
+    info.appendChild(nm);
+    info.appendChild(sz);
+    const dl = document.createElement('a');
+    dl.className = 'btn em';
+    dl.style.cssText = 'padding:6px 10px;font-size:12px;text-decoration:none';
+    dl.href = file.url + '?dl=1';
+    dl.download = file.name;
+    dl.textContent = '下载';
+    row.appendChild(info);
+    row.appendChild(dl);
+    card.appendChild(row);
+    return card;
+  }
+
+  function handleMessage(msg) {
+    switch (msg.type) {
+      case 'welcome':
+        myId = msg.id;
+        myNick = msg.nick;
+        httpsPort = msg.https_port || httpsPort;
+        $('nickBtn').textContent = myNick;
+        updateHttpsBanner();
+        peers = msg.peers || [];
+        renderPeers();
+        $('chatList').textContent = '';
+        (msg.history || []).forEach(appendChatMsg);
+        strokeHistory = msg.strokes || [];
+        redrawCanvas();
+        break;
+      case 'peers':
+        peers = msg.peers || [];
+        renderPeers();
+        if (inVoice) ensureRtcMesh();
+        break;
+      case 'chat':
+      case 'drop':
+        appendChatMsg(msg);
+        if (msg.type === 'drop') loadDrops();
+        break;
+      case 'draw':
+        strokeHistory.push(msg);
+        if (strokeHistory.length > 2000) strokeHistory.shift();
+        drawSegment(msg);
+        break;
+      case 'clear_canvas':
+        strokeHistory = [];
+        redrawCanvas();
+        break;
+      case 'rtc_offer':
+        handleRtcOffer(msg.from, msg.payload);
+        break;
+      case 'rtc_answer':
+        handleRtcAnswer(msg.from, msg.payload);
+        break;
+      case 'rtc_ice':
+        handleRtcIce(msg.from, msg.payload);
+        break;
+    }
+  }
+
+  function sendChat() {
+    const inp = $('chatInput');
+    const text = inp.value.trim();
+    if (!text) return;
+    sendWs({ type: 'chat', text });
+    inp.value = '';
+  }
+  $('sendBtn').onclick = sendChat;
+  $('chatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendChat(); });
+  $('nickBtn').onclick = () => {
+    const next = prompt('修改你的内网代号（最多 24 字符）：', myNick);
+    if (!next) return;
+    const clean = next.trim().slice(0, 24);
+    if (!clean) return;
+    myNick = clean;
+    $('nickBtn').textContent = clean;
+    localStorage.setItem('mv_nick', clean);
+    sendWs({ type: 'nick', nick: clean });
+  };
+
+  async function uploadFiles(fileList) {
+    if (!fileList || fileList.length === 0) return;
+    const prog = $('uploadProg');
+    const bar = $('uploadBar');
+    prog.style.display = 'block';
+    bar.style.width = '10%';
+    const fd = new FormData();
+    Array.from(fileList).forEach(f => fd.append('files', f, f.name));
+    try {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', '/api/verse/drop');
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) bar.style.width = Math.round((e.loaded / e.total) * 100) + '%';
+      };
+      await new Promise((resolve, reject) => {
+        xhr.onload = () => xhr.status < 300 ? resolve() : reject(new Error(xhr.responseText || xhr.status));
+        xhr.onerror = () => reject(new Error('network error'));
+        xhr.send(fd);
+      });
+      bar.style.width = '100%';
+      setTimeout(() => { prog.style.display = 'none'; bar.style.width = '0%'; }, 450);
+      loadDrops();
+    } catch (e) {
+      prog.style.display = 'none';
+      alert('上传失败: ' + e.message);
+    }
+  }
+  $('heroFile').onchange = (e) => { uploadFiles(e.target.files); e.target.value = ''; };
+  $('quickFile').onchange = (e) => { uploadFiles(e.target.files); e.target.value = ''; };
+  $('dropFileInput').onchange = (e) => { uploadFiles(e.target.files); e.target.value = ''; };
+  const dz = $('dropZone');
+  dz.ondragover = (e) => { e.preventDefault(); dz.style.background = 'rgba(0,229,255,.14)'; };
+  dz.ondragleave = () => { dz.style.background = ''; };
+  dz.ondrop = (e) => { e.preventDefault(); dz.style.background = ''; uploadFiles(e.dataTransfer.files); };
+
+  async function loadDrops() {
+    try {
+      const res = await fetch('/api/verse/drops');
+      const data = await res.json();
+      const grid = $('dropsGrid');
+      grid.textContent = '';
+      (data.files || []).forEach(f => {
+        const tile = document.createElement('div');
+        tile.className = 'file-tile';
+        if (f.is_image) {
+          const img = document.createElement('img');
+          img.src = f.url;
+          img.alt = f.name;
+          img.loading = 'lazy';
+          tile.appendChild(img);
+        } else {
+          const box = document.createElement('div');
+          box.style.cssText = 'height:72px;border-radius:8px;background:var(--surface2);display:grid;place-items:center;font-size:26px';
+          box.textContent = '📄';
+          tile.appendChild(box);
+        }
+        const nm = document.createElement('div');
+        nm.className = 'file-name';
+        nm.textContent = f.name;
+        const sz = document.createElement('div');
+        sz.className = 'file-size';
+        sz.textContent = fmtSize(f.size || 0);
+        const dl = document.createElement('a');
+        dl.className = 'btn sec';
+        dl.style.cssText = 'padding:6px 8px;font-size:12px;text-align:center;text-decoration:none';
+        dl.href = f.url + '?dl=1';
+        dl.download = f.name;
+        dl.textContent = '满速下载';
+        tile.appendChild(nm);
+        tile.appendChild(sz);
+        tile.appendChild(dl);
+        grid.appendChild(tile);
+      });
+    } catch {}
+  }
+
+  // Collaborative Canvas
+  const canvas = $('boardCanvas');
+  const ctx = canvas.getContext('2d');
+  function resizeCanvas() {
+    const r = canvas.parentElement.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) return;
+    canvas.width = Math.floor(r.width);
+    canvas.height = Math.floor(r.height);
+    redrawCanvas();
+  }
+  window.addEventListener('resize', resizeCanvas);
+  function drawSegment(s) {
+    if (!canvas.width || !canvas.height) return;
+    ctx.strokeStyle = s.color || '#00E5FF';
+    ctx.lineWidth = Number(s.width) || 3;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(s.x1 * canvas.width, s.y1 * canvas.height);
+    ctx.lineTo(s.x2 * canvas.width, s.y2 * canvas.height);
+    ctx.stroke();
+  }
+  function redrawCanvas() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    strokeHistory.forEach(drawSegment);
+  }
+  function normPt(ev) {
+    const r = canvas.getBoundingClientRect();
+    return { x: (ev.clientX - r.left) / r.width, y: (ev.clientY - r.top) / r.height };
+  }
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    drawing = true;
+    lastPt = normPt(e);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drawing || !lastPt) return;
+    const pt = normPt(e);
+    const seg = { type: 'draw', x1: lastPt.x, y1: lastPt.y, x2: pt.x, y2: pt.y, color, width: Number($('brushSize').value) };
+    lastPt = pt;
+    strokeHistory.push(seg);
+    drawSegment(seg);
+    sendWs(seg);
+  });
+  canvas.addEventListener('pointerup', () => { drawing = false; lastPt = null; });
+  canvas.addEventListener('pointercancel', () => { drawing = false; lastPt = null; });
+  document.querySelectorAll('.swatch').forEach(sw => {
+    sw.onclick = () => {
+      document.querySelectorAll('.swatch').forEach(x => x.classList.remove('active'));
+      sw.classList.add('active');
+      color = sw.dataset.color;
+    };
+  });
+  $('clearCanvasBtn').onclick = () => sendWs({ type: 'clear_canvas' });
+  $('saveCanvasBtn').onclick = () => {
+    const a = document.createElement('a');
+    a.download = 'meshverse-board.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  };
+
+  // Pure LAN WebRTC Voice (iceServers: [])
+  function setMicEnabled(on) {
+    micOpen = on;
+    if (localStream) localStream.getAudioTracks().forEach(t => { t.enabled = on; });
+    $('pttBtn').classList.toggle('talking', on);
+    $('micToggleBtn').textContent = on ? '关闭常开麦' : '切换常开麦';
+    $('voiceStatus').textContent = !inVoice ? '未加入语音频道' : (on ? '正在发言…' : '已静音（按住 PTT 对讲）');
+  }
+  function createPc(peerId) {
+    const pc = new RTCPeerConnection({ iceServers: [] });
+    if (localStream) localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+    pc.onicecandidate = (e) => { if (e.candidate) sendWs({ type: 'rtc_ice', to: peerId, payload: e.candidate }); };
+    pc.ontrack = (e) => {
+      let audio = document.getElementById('aud-' + peerId);
+      if (!audio) {
+        audio = document.createElement('audio');
+        audio.id = 'aud-' + peerId;
+        audio.autoplay = true;
+        $('remoteAudios').appendChild(audio);
+      }
+      audio.srcObject = e.streams[0];
+    };
+    rtcPeers.set(peerId, pc);
+    return pc;
+  }
+  async function ensureRtcMesh() {
+    for (const p of peers) {
+      if (!p.voice || p.id === myId || rtcPeers.has(p.id)) continue;
+      if (myId < p.id) {
+        const pc = createPc(p.id);
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        sendWs({ type: 'rtc_offer', to: p.id, payload: offer });
+      }
+    }
+    for (const [id, pc] of rtcPeers.entries()) {
+      if (!peers.some(p => p.id === id && p.voice)) {
+        pc.close();
+        rtcPeers.delete(id);
+        const a = document.getElementById('aud-' + id);
+        if (a) a.remove();
+      }
+    }
+  }
+  async function handleRtcOffer(fromId, offer) {
+    if (!inVoice) return;
+    const pc = rtcPeers.get(fromId) || createPc(fromId);
+    await pc.setRemoteDescription(offer);
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    sendWs({ type: 'rtc_answer', to: fromId, payload: answer });
+  }
+  async function handleRtcAnswer(fromId, answer) {
+    const pc = rtcPeers.get(fromId);
+    if (pc) await pc.setRemoteDescription(answer);
+  }
+  async function handleRtcIce(fromId, cand) {
+    const pc = rtcPeers.get(fromId);
+    if (pc) try { await pc.addIceCandidate(cand); } catch {}
+  }
+  async function leaveVoice() {
+    inVoice = false;
+    sendWs({ type: 'voice_leave' });
+    setMicEnabled(false);
+    for (const pc of rtcPeers.values()) pc.close();
+    rtcPeers.clear();
+    $('remoteAudios').textContent = '';
+    if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+    $('pttBtn').disabled = true;
+    $('micToggleBtn').disabled = true;
+    $('voiceJoinBtn').textContent = '加入语音频道';
+    $('voiceJoinBtn').className = 'btn em';
+    $('voiceStatus').textContent = '未加入语音频道';
+  }
+  $('voiceJoinBtn').onclick = async () => {
+    if (inVoice) { await leaveVoice(); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      updateHttpsBanner();
+      alert('当前页面非安全上下文，请点击上方按钮切换 HTTPS 镜像后再开启语音。');
+      return;
+    }
+    try {
+      localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      inVoice = true;
+      setMicEnabled(false);
+      $('pttBtn').disabled = false;
+      $('micToggleBtn').disabled = false;
+      $('voiceJoinBtn').textContent = '退出语音频道';
+      $('voiceJoinBtn').className = 'btn danger';
+      sendWs({ type: 'voice_join' });
+    } catch (e) {
+      alert('麦克风授权失败: ' + e.message);
+    }
+  };
+  const ptt = $('pttBtn');
+  ptt.addEventListener('pointerdown', () => { if (inVoice) setMicEnabled(true); });
+  ptt.addEventListener('pointerup', () => { if (inVoice) setMicEnabled(false); });
+  ptt.addEventListener('pointercancel', () => { if (inVoice) setMicEnabled(false); });
+  $('micToggleBtn').onclick = () => { if (inVoice) setMicEnabled(!micOpen); };
+
+  connectWs();
+})();
+</script>
+</body>
+</html>

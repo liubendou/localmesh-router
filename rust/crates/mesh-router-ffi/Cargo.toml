@@ -1,0 +1,41 @@
+[package]
+name = "mesh-router-ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description.workspace = true
+repository.workspace = true
+keywords.workspace = true
+
+[lib]
+name = "mesh_router"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+anyhow.workspace = true
+axum.workspace = true
+blake3.workspace = true
+futures-util.workspace = true
+hyper.workspace = true
+hyper-util.workspace = true
+if-addrs.workspace = true
+mesh-core = { git = "https://github.com/liubendou/localmesh.git", tag = "v0.1.0" }
+mesh-daemon = { git = "https://github.com/liubendou/localmesh.git", tag = "v0.1.0" }
+mesh-proto = { git = "https://github.com/liubendou/localmesh.git", tag = "v0.1.0" }
+mini-reality-xhttp = { path = "../mini-reality-xhttp" }
+rcgen.workspace = true
+rustls.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+socket2.workspace = true
+tokio.workspace = true
+tokio-rustls.workspace = true
+tokio-util.workspace = true
+tower.workspace = true
+tracing.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.21"
+
+[dev-dependencies]
+tempfile.workspace = true

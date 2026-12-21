@@ -1,0 +1,16 @@
+[package]
+name = "mini-reality-xhttp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Ultra-lightweight pure-Rust VLESS + XHTTP(stream-one) + HTTP/2 + XTLS-REALITY client designed for ESP32-S3"
+
+[dependencies]
+aes-gcm = "0.10"
+chacha20poly1305 = "0.10"
+getrandom = "0.2"
+hkdf = "0.12"
+hmac = "0.12"
+sha2 = "0.10"
+x25519-dalek = { version = "2", features = ["static_secrets"] }
+

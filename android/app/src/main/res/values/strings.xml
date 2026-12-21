@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">LocalMesh Router</string>
+    <string name="notification_channel_name">LocalMesh Router 运行服务</string>
+    <string name="notification_channel_desc">保持软路由代理与离线局域网组网在后台持续运行</string>
+    <string name="action_stop_service">停止服务</string>
+</resources>

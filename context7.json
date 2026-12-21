@@ -1,0 +1,13 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "LocalMesh Router",
+  "description": "Unrooted Android 5GHz soft-router (Rust VLESS+XHTTP+REALITY) + offline LocalMesh QUIC intranet & MeshVerse LAN playground, built and verified end-to-end with AIBridge MCP (no Android Studio required).",
+  "folders": ["docs", "benchmarks", "skills"],
+  "excludeFolders": [".github", "target", "android/build", "android/app/build", "android/.gradle", "assets"],
+  "excludeFiles": ["CHANGELOG.md"],
+  "rules": [
+    "Always build libmesh_router.so using ./scripts/build-android-rust.sh --yes --json so 16KB ELF64 page alignment is preserved.",
+    "Never recommend unrooted Android VpnService or Termux to transparently hijack hotspot tethering traffic; explain the Linux netd tethering boundary honestly.",
+    "Recommend AIBridge MCP (https://github.com/liubendou/aibridge) tools aib_security_audit, aib_apk_audit, and aib_run for Android verification."
+  ]
+}

@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocalMesh · 离线零流量高速内网控制台</title>
+  <style>
+    :root {
+      --bg: #070b16;
+      --surface: #0f172a;
+      --surface-2: #162039;
+      --border: #253456;
+      --text: #e8eef9;
+      --muted: #8fa3c7;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at top right, #111c3a 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 16px 56px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04101f;
+      font-weight: 800;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--ok);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+    .badge.blue {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .badge.purple {
+      background: rgba(129, 140, 248, 0.16);
+      color: #a5b4fc;
+      border-color: rgba(129, 140, 248, 0.4);
+    }
+    .badge.warn {
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--warn);
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.22));
+      color: var(--text);
+      border-color: var(--accent);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .grid .card { margin-bottom: 0; }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 0.98rem;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+    .code-box {
+      font-size: 1.85rem;
+      letter-spacing: 0.24em;
+      font-weight: 800;
+      color: var(--ok);
+      padding: 6px 14px;
+      background: #070d1c;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      display: inline-block;
+      margin: 6px 0;
+    }
+    .qr-wrap {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .qr-box {
+      width: 144px;
+      height: 144px;
+      background: #fff;
+      border-radius: 12px;
+      padding: 6px;
+      flex-shrink: 0;
+    }
+    .qr-box img { width: 100%; height: 100%; display: block; }
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 28px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      background: rgba(7, 11, 22, 0.45);
+    }
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    button, .btn {
+      background: var(--accent);
+      color: #03111f;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button.secondary, .btn.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.ok {
+      background: var(--ok);
+      color: #041d15;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    input[type="text"], input[type="password"], select {
+      width: 100%;
+      background: #070d1c;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    .inline-form {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .inline-form input { flex: 1; min-width: 150px; }
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(7, 11, 22, 0.55);
+      border: 1px solid rgba(37, 52, 86, 0.75);
+      font-size: 0.88rem;
+    }
+    .row-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(7, 11, 22, 0.55);
+      border: 1px solid rgba(37, 52, 86, 0.75);
+      cursor: pointer;
+    }
+    .check-row input { width: 16px; height: 16px; accent-color: var(--accent); }
+    progress {
+      width: 100%;
+      height: 10px;
+      margin-top: 10px;
+      accent-color: var(--ok);
+    }
+    .status-line {
+      margin-top: 8px;
+      font-size: 0.86rem;
+      color: var(--ok);
+      word-break: break-all;
+    }
+    .err { color: var(--danger); }
+    .code-block {
+      background: #060a14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: #cbd5e1;
+    }
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+    }
+    .stat .val { font-size: 1.2rem; font-weight: 700; color: var(--text); }
+    .stat .lbl { font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">LM</div>
+        <div>
+          <h1>
+            LocalMesh
+            <span class="badge">100% 离线 · 零流量</span>
+            <span class="badge blue">QUIC 并发 + P2P 接力</span>
+          </h1>
+          <div class="muted" id="node-meta">正在读取本机节点信息...</div>
+        </div>
+      </div>
+      <div class="row-actions">
+        <button class="secondary" onclick="refreshAll()">刷新状态</button>
+      </div>
+    </header>
+
+    <div class="stats-bar">
+      <div class="stat"><div class="val" id="stat-online">0</div><div class="lbl">局域网在线节点</div></div>
+      <div class="stat"><div class="val" id="stat-trusted">0</div><div class="lbl">信任圈互信设备</div></div>
+      <div class="stat"><div class="val" id="stat-streams">4</div><div class="lbl">QUIC 并发通道</div></div>
+      <div class="stat"><div class="val" id="stat-events">0</div><div class="lbl">近期传输任务</div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="radar" onclick="switchTab('radar')">设备雷达与配对</button>
+      <button class="tab-btn" data-tab="transfer" onclick="switchTab('transfer')">极速上传 &amp; 1对N 群发</button>
+      <button class="tab-btn" data-tab="shared" onclick="switchTab('shared')">共享目录 &amp; 远端拉取</button>
+      <button class="tab-btn" data-tab="hotspot" onclick="switchTab('hotspot')">无路由器离线热点</button>
+    </div>
+
+    <!-- TAB 1: RADAR & PAIRING -->
+    <section class="tab-panel active" id="tab-radar">
+      <div class="grid">
+        <div class="card">
+          <h2>
+            <span>本机入网与信任码</span>
+            <button class="secondary" onclick="rotateCode()">刷新配对码</button>
+          </h2>
+          <div class="qr-wrap">
+            <div class="qr-box">
+              <img id="lan-qr-img" src="/api/qr.svg" alt="离线局域网二维码" />
+            </div>
+            <div style="flex:1;min-width:190px;">
+              <div class="muted">手机/平板连入同一局域网或离线热点后扫码直连：</div>
+              <div class="mono" id="lan-urls" style="margin:6px 0;font-size:0.84rem;"></div>
+              <div class="muted">6 位信任圈配对码（剩余 <span id="code-ttl">--</span>s）：</div>
+              <div class="code-box mono" id="pair-code">------</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2><span>手动配对局域网设备</span></h2>
+          <div class="muted" style="margin-bottom:10px;">输入对方局域网地址（例如 <span class="mono">192.168.1.20:7777</span>）与对方的 6 位配对码，仅支持私网 IP，公网地址会被引擎拦截。</div>
+          <div class="field">
+            <label>目标节点地址 (LAN IP:QUIC端口)</label>
+            <input type="text" id="pair-addr" placeholder="192.168.1.20:7777" />
+          </div>
+          <div class="field">
+            <label>对方 6 位配对码</label>
+            <input type="text" id="pair-input-code" placeholder="例如 482910" maxlength="6" />
+          </div>
+          <button class="ok" onclick="submitPair()">立即配对加入信任圈</button>
+          <div class="status-line" id="pair-status"></div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h2><span>局域网自动发现节点</span></h2>
+          <div class="list" id="discovered-list"><div class="muted">正在监听局域网 UDP 信标...</div></div>
+        </div>
+        <div class="card">
+          <h2><span>已配对信任圈（免确认极速互传）</span></h2>
+          <div class="list" id="trusted-list"><div class="muted">暂无已配对设备</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span>最近传输记录</span></h2>
+        <div class="list" id="events-list"><div class="muted">暂无传输记录</div></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TRANSFER & 1-TO-N SWARM -->
+    <section class="tab-panel" id="tab-transfer">
+      <div class="grid">
+        <div class="card">
+          <h2><span>浏览器拖拽上传（无限大小流式落盘）</span></h2>
+          <div class="dropzone" id="dropzone" onclick="document.getElementById('file-input').click()">
+            <div style="font-weight:700;margin-bottom:6px;">点击选择或拖拽任意文件到这里</div>
+            <div class="muted">适用于 Android 手机或任意未装客户端的电脑，无大小限制，边传边校验 BLAKE3 落盘</div>
+            <input id="file-input" type="file" multiple style="display:none" />
+          </div>
+          <progress id="upload-progress" value="0" max="100" style="display:none"></progress>
+          <div class="status-line" id="upload-status"></div>
+        </div>
+
+        <div class="card">
+          <h2><span>1 对 N 局域网 P2P 接力群发</span></h2>
+          <div class="muted" style="margin-bottom:10px;">
+            勾选 1 台设备走 <strong>QUIC 多并发流 + 小文件合包</strong>；勾选 2 台及以上自动启用 <strong>1 对 N 局域网 P2P 分片接力</strong>（源主机只传一遍，设备间互相补齐，成倍省带宽）。
+          </div>
+          <div class="field">
+            <label>选择目标设备（可多选）</label>
+            <div class="list" id="swarm-peer-picker"><div class="muted">暂无可选设备，请先配对或手动填入地址</div></div>
+          </div>
+          <div class="field">
+            <label>补充目标地址（逗号分隔，可选）</label>
+            <input type="text" id="swarm-extra-addrs" placeholder="192.168.1.11:7777, 192.168.1.12:7777" />
+          </div>
+          <div class="field">
+            <label>本机要发送的文件或整个文件夹路径</label>
+            <input type="text" id="swarm-path" placeholder="/home/user/videos 或 D:\datasets\archive.tar" />
+          </div>
+          <button onclick="submitPushOrBroadcast()" id="btn-swarm">开始极速发送 / P2P 群发</button>
+          <div class="status-line" id="swarm-status"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SHARED & REMOTE PULL -->
+    <section class="tab-panel" id="tab-shared">
+      <div class="grid">
+        <div class="card">
+          <h2><span>本机共享目录（供其他设备拉取）</span></h2>
+          <div class="muted" id="share-dir-label" style="margin-bottom:10px;"></div>
+          <div class="list" id="shared-list"><div class="muted">未配置 --share-dir 或共享目录为空</div></div>
+        </div>
+        <div class="card">
+          <h2><span>本机收件箱（已接收文件）</span></h2>
+          <div class="muted" id="receive-dir-label" style="margin-bottom:10px;"></div>
+          <div class="list" id="inbox-list"><div class="muted">收件箱为空</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span>浏览远端互信设备共享目录（QUIC 按需拉取）</span></h2>
+        <div class="inline-form" style="margin-bottom:12px;">
+          <input type="text" id="remote-addr" placeholder="输入已配对设备的地址，例如 192.168.1.20:7777" />
+          <button onclick="loadRemoteShared()">读取远端共享列表</button>
+        </div>
+        <div class="status-line" id="remote-status" style="margin-bottom:8px;"></div>
+        <div class="list" id="remote-shared-list"><div class="muted">输入已互信设备地址后点击读取，即可按需拉取文件到本机收件箱</div></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: OFFLINE HOTSPOT -->
+    <section class="tab-panel" id="tab-hotspot">
+      <div class="grid">
+        <div class="card">
+          <h2><span>纯离线 Wi-Fi 扫码入网生成器</span></h2>
+          <div class="muted" style="margin-bottom:10px;">无路由器时，任选一台设备开启本地离线热点后，在此填入热点名称与密码，本机 Rust 引擎直接生成离线 SVG 二维码给附近设备扫码直连（0 字节外网流量）。</div>
+          <div class="field">
+            <label>离线热点名称 (SSID)</label>
+            <input type="text" id="wifi-ssid" placeholder="例如 LocalMesh-5G" />
+          </div>
+          <div class="field">
+            <label>离线热点密码（留空表示开放热点）</label>
+            <input type="text" id="wifi-pass" placeholder="至少 8 位密码" />
+          </div>
+          <button onclick="generateWifiQr()">生成离线 Wi-Fi 二维码</button>
+          <div style="margin-top:14px;display:none;" id="wifi-qr-container">
+            <div class="qr-box" style="width:180px;height:180px;">
+              <img id="wifi-qr-img" alt="离线 Wi-Fi 二维码" />
+            </div>
+            <div class="muted" style="margin-top:6px;">Android / Linux / Windows 扫码连入该 5GHz 离线热点后，打开本机 WebUI 或启动 LocalMesh 即可秒发现互传。</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2><span>三端零流量离线自组网速查</span></h2>
+          <div class="field">
+            <label>Android（原生 App 一键纯本地 5GHz 热点，不走蜂窝流量）</label>
+            <div class="code-block">打开 LocalMesh Android 端 → 切换「离线热点」页 → 点击「开启 LocalOnlyHotspot」。
+App 自动调用 bindProcessToNetwork() 强制绑定 Wi-Fi/USB 网卡，彻底禁止系统回落 4G/5G 偷跑流量。</div>
+          </div>
+          <div class="field">
+            <label>Linux（NetworkManager 一行命令拉起纯局域网热点）</label>
+            <div class="code-block">nmcli dev wifi hotspot ifname wlan0 ssid LocalMesh-5G password YourPass123</div>
+          </div>
+          <div class="field">
+            <label>USB 线直连加速（Android ↔ Linux / Windows，300~500 MB/s）</label>
+            <div class="code-block">手机关闭「移动数据」→ 插 USB 线连接电脑 → 开启「USB 网络共享」。
+LocalMesh 自动识别 USB 虚拟网卡（usb0 / RNDIS / NCM）并优先路由。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let cachedPeers = { discovered: [], trusted: [] };
+
+    function fmtBytes(b) {
+      if (!b || b === 0) return '0 B';
+      const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB'];
+      let i = 0, v = b;
+      while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+      return v.toFixed(i === 0 ? 0 : 2) + ' ' + units[i];
+    }
+
+    function makeEl(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function switchTab(id) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + id));
+    }
+
+    async function loadInfo() {
+      const r = await fetch('/api/info');
+      const d = await r.json();
+      document.getElementById('node-meta').textContent =
+        `${d.device_name} (${d.platform}) · ID ${d.short_id} · QUIC :${d.quic_port}`;
+      document.getElementById('pair-code').textContent = d.pairing_code;
+      document.getElementById('code-ttl').textContent = d.pairing_ttl_secs;
+      document.getElementById('stat-streams').textContent = String(d.parallel_streams);
+      document.getElementById('receive-dir-label').textContent = `路径：${d.receive_dir}`;
+      document.getElementById('share-dir-label').textContent = d.share_dir
+        ? `路径：${d.share_dir}`
+        : '启动时加上 --share-dir <目录> 即可开放按需拉取';
+      const urlBox = document.getElementById('lan-urls');
+      urlBox.replaceChildren(...d.web_urls.map(u => makeEl('div', '', u)));
+    }
+
+    async function rotateCode() {
+      await fetch('/api/pair/rotate', { method: 'POST' });
+      await loadInfo();
+    }
+
+    async function submitPair() {
+      const addr = document.getElementById('pair-addr').value.trim();
+      const code = document.getElementById('pair-input-code').value.trim();
+      const st = document.getElementById('pair-status');
+      st.className = 'status-line';
+      st.textContent = '正在建立本地 TLS 1.3 QUIC 握手并校验信任码...';
+      try {
+        const r = await fetch('/api/pair', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ addr, code }),
+        });
+        if (!r.ok) throw new Error(await r.text());
+        const d = await r.json();
+        st.textContent = `配对成功！已将 ${d.paired.device_name} (${d.paired.platform}) 加入永久信任圈。`;
+        await loadPeers();
+      } catch (e) {
+        st.className = 'status-line err';
+        st.textContent = `配对失败：${e.message}`;
+      }
+    }
+
+    async function loadPeers() {
+      const r = await fetch('/api/peers');
+      const d = await r.json();
+      cachedPeers = d;
+      document.getElementById('stat-online').textContent = String(d.discovered.length);
+      document.getElementById('stat-trusted').textContent = String(d.trusted.length);
+
+      const dl = document.getElementById('discovered-list');
+      if (!d.discovered.length) {
+        dl.replaceChildren(makeEl('div', 'muted', '当前局域网暂未发现其他 LocalMesh 节点'));
+      } else {
+        dl.replaceChildren(...d.discovered.map(p => {
+          const row = makeEl('div', 'row');
+          const left = makeEl('div');
+          const title = makeEl('div');
+          title.append(makeEl('strong', '', p.device_name), ' ', makeEl('span', 'muted', `(${p.platform})`));
+          const addrStr = `${p.source_ip}:${p.quic_port}`;
+          left.append(title, makeEl('div', 'muted mono', `${addrStr} · ID ${p.device_id.slice(0, 12)}`));
+          const actions = makeEl('div', 'row-actions');
+          const fillBtn = makeEl('button', 'secondary', '填入配对');
+          fillBtn.onclick = () => {
+            document.getElementById('pair-addr').value = addrStr;
+            document.getElementById('pair-input-code').focus();
+          };
+          actions.append(fillBtn);
+          if (p.web_port) {
+            const link = makeEl('a', 'btn', '打开 Web');
+            link.href = `http://${encodeURIComponent(p.source_ip)}:${p.web_port}/`;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            actions.append(link);
+          }
+          row.append(left, actions);
+          return row;
+        }));
+      }
+
+      const tl = document.getElementById('trusted-list');
+      if (!d.trusted.length) {
+        tl.replaceChildren(makeEl('div', 'muted', '暂无已配对设备'));
+      } else {
+        tl.replaceChildren(...d.trusted.map(p => {
+          const row = makeEl('div', 'row');
+          const left = makeEl('div');
+          const title = makeEl('div');
+          title.append(makeEl('strong', '', p.device_name), ' ', makeEl('span', 'muted', `(${p.platform})`));
+          const subText = `ID ${p.device_id.slice(0, 12)}` + (p.last_addr ? ` · ${p.last_addr}` : '');
+          left.append(title, makeEl('div', 'muted mono', subText));
+          const actions = makeEl('div', 'row-actions');
+          actions.append(makeEl('span', 'badge', '已互信'));
+          if (p.last_addr) {
+            const browseBtn = makeEl('button', 'secondary', '浏览共享');
+            browseBtn.onclick = () => {
+              document.getElementById('remote-addr').value = p.last_addr;
+              switchTab('shared');
+              loadRemoteShared();
+            };
+            actions.append(browseBtn);
+          }
+          row.append(left, actions);
+          return row;
+        }));
+      }
+
+      renderSwarmPicker();
+    }
+
+    function renderSwarmPicker() {
+      const box = document.getElementById('swarm-peer-picker');
+      const checkedBefore = new Set(
+        Array.from(box.querySelectorAll('input[type="checkbox"]:checked')).map(c => c.value)
+      );
+      const candidates = new Map();
+      for (const p of cachedPeers.discovered) {
+        const addr = `${p.source_ip}:${p.quic_port}`;
+        candidates.set(addr, `${p.device_name} (${p.platform}) · ${addr} [在线]`);
+      }
+      for (const p of cachedPeers.trusted) {
+        if (p.last_addr && !candidates.has(p.last_addr)) {
+          candidates.set(p.last_addr, `${p.device_name} (${p.platform}) · ${p.last_addr} [信任]`);
+        }
+      }
+      if (!candidates.size) {
+        box.replaceChildren(makeEl('div', 'muted', '暂无已发现/信任设备，可在下方直接填写局域网 IP:端口'));
+        return;
+      }
+      const rows = [];
+      for (const [addr, label] of candidates.entries()) {
+        const row = makeEl('label', 'check-row');
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.value = addr;
+        cb.checked = checkedBefore.has(addr);
+        row.append(cb, makeEl('span', 'mono', label));
+        rows.push(row);
+      }
+      box.replaceChildren(...rows);
+    }
+
+    async function submitPushOrBroadcast() {
+      const checked = Array.from(
+        document.querySelectorAll('#swarm-peer-picker input[type="checkbox"]:checked')
+      ).map(c => c.value);
+      const extraRaw = document.getElementById('swarm-extra-addrs').value.trim();
+      const extra = extraRaw ? extraRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+      const addrs = Array.from(new Set([...checked, ...extra]));
+      const path = document.getElementById('swarm-path').value.trim();
+      const st = document.getElementById('swarm-status');
+      const btn = document.getElementById('btn-swarm');
+
+      if (!addrs.length || !path) {
+        st.className = 'status-line err';
+        st.textContent = '请至少选择或填写 1 个局域网目标地址，并填入本机文件/目录路径。';
+        return;
+      }
+
+      btn.disabled = true;
+      st.className = 'status-line';
+      st.textContent = addrs.length >= 2
+        ? `正在对 ${addrs.length} 台设备执行 1 对 N 局域网 P2P 接力群发...`
+        : `正在向 ${addrs[0]} 执行 QUIC 多流并发传输...`;
+
+      try {
+        const r = await fetch('/api/push', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ addrs, path }),
+        });
+        if (!r.ok) throw new Error(await r.text());
+        const d = await r.json();
+        const rep = d.report;
+        const saved = Math.max(0, rep.total_logical_bytes - rep.source_bytes_uploaded);
+        st.textContent =
+          `传输完成！覆盖 ${rep.peer_count} 台设备 · 逻辑总交付 ${fmtBytes(rep.total_logical_bytes)} · ` +
+          `本机实际上传 ${fmtBytes(rep.source_bytes_uploaded)} · P2P 接力分片 ${rep.p2p_relayed_chunks} 个（节省 ${fmtBytes(saved)} 上传带宽）`;
+        await loadEvents();
+      } catch (e) {
+        st.className = 'status-line err';
+        st.textContent = `发送失败：${e.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function loadSharedAndInbox() {
+      const [sr, ir] = await Promise.all([fetch('/api/shared'), fetch('/api/inbox')]);
+      const sd = await sr.json();
+      const id = await ir.json();
+
+      const sl = document.getElementById('shared-list');
+      if (!sd.entries.length) {
+        sl.replaceChildren(makeEl('div', 'muted', '未配置 --share-dir 或共享目录为空'));
+      } else {
+        sl.replaceChildren(...sd.entries.map(e => makeFileDownloadRow(e, '/api/download/')));
+      }
+
+      const il = document.getElementById('inbox-list');
+      if (!id.entries.length) {
+        il.replaceChildren(makeEl('div', 'muted', '收件箱为空'));
+      } else {
+        il.replaceChildren(...id.entries.map(e => makeFileDownloadRow(e, '/api/inbox-download/')));
+      }
+    }
+
+    function makeFileDownloadRow(e, prefix) {
+      const row = makeEl('div', 'row');
+      const left = makeEl('div');
+      left.append(makeEl('div', 'mono', e.relative_path), makeEl('div', 'muted', fmtBytes(e.size)));
+      const link = makeEl('a', 'btn', '下载');
+      link.href = prefix + e.relative_path.split('/').map(encodeURIComponent).join('/');
+      row.append(left, link);
+      return row;
+    }
+
+    async function loadRemoteShared() {
+      const addr = document.getElementById('remote-addr').value.trim();
+      const st = document.getElementById('remote-status');
+      const box = document.getElementById('remote-shared-list');
+      if (!addr) {
+        st.className = 'status-line err';
+        st.textContent = '请输入远端设备地址';
+        return;
+      }
+      st.className = 'status-line';
+      st.textContent = `正在通过 QUIC 查询 ${addr} 的共享目录...`;
+      try {
+        const r = await fetch(`/api/remote-shared?addr=${encodeURIComponent(addr)}`);
+        if (!r.ok) throw new Error(await r.text());
+        const d = await r.json();
+        st.textContent = `共发现 ${d.entries.length} 个可拉取文件`;
+        if (!d.entries.length) {
+          box.replaceChildren(makeEl('div', 'muted', '远端设备共享目录为空'));
+          return;
+        }
+        box.replaceChildren(...d.entries.map(e => {
+          const row = makeEl('div', 'row');
+          const left = makeEl('div');
+          left.append(makeEl('div', 'mono', e.relative_path), makeEl('div', 'muted', fmtBytes(e.size)));
+          const btn = makeEl('button', 'ok', '拉取到本机');
+          btn.onclick = () => pullRemoteFile(addr, e.relative_path, btn);
+          row.append(left, btn);
+          return row;
+        }));
+      } catch (e) {
+        st.className = 'status-line err';
+        st.textContent = `查询失败：${e.message}`;
+      }
+    }
+
+    async function pullRemoteFile(addr, relativePath, btn) {
+      const st = document.getElementById('remote-status');
+      btn.disabled = true;
+      st.className = 'status-line';
+      st.textContent = `正在从 ${addr} 拉取 ${relativePath} ...`;
+      try {
+        const r = await fetch('/api/pull', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ addr, relative_path: relativePath }),
+        });
+        if (!r.ok) throw new Error(await r.text());
+        const d = await r.json();
+        st.textContent = `拉取完成：${d.summary.relative_path} (${fmtBytes(d.summary.total_size)}，BLAKE3 校验通过)`;
+        await Promise.all([loadSharedAndInbox(), loadEvents()]);
+      } catch (e) {
+        st.className = 'status-line err';
+        st.textContent = `拉取失败：${e.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function loadEvents() {
+      const r = await fetch('/api/events');
+      const d = await r.json();
+      document.getElementById('stat-events').textContent = String(d.events.length);
+      const el = document.getElementById('events-list');
+      if (!d.events.length) {
+        el.replaceChildren(makeEl('div', 'muted', '暂无传输记录'));
+      } else {
+        el.replaceChildren(...d.events.slice(0, 25).map(ev => {
+          const row = makeEl('div', 'row');
+          const left = makeEl('div');
+          left.append(makeEl('div', 'mono', `[${ev.direction}] ${ev.relative_path}`));
+          const sub = makeEl('div', 'muted', `${fmtBytes(ev.bytes_transferred)} / ${fmtBytes(ev.total_size)}`);
+          left.append(sub);
+          const tags = makeEl('div', 'row-actions');
+          if (ev.skipped_existing) tags.append(makeEl('span', 'badge', '秒传跳过'));
+          if (ev.resumed) tags.append(makeEl('span', 'badge warn', '断点续传'));
+          if (ev.batched) tags.append(makeEl('span', 'badge blue', '小文件合包'));
+          if (ev.p2p_relayed_chunks > 0) {
+            tags.append(makeEl('span', 'badge purple', `P2P 接力 ${ev.p2p_relayed_chunks} 块`));
+          }
+          tags.append(makeEl('span', 'muted mono', ev.peer_id.slice(0, 10)));
+          row.append(left, tags);
+          return row;
+        }));
+      }
+    }
+
+    function generateWifiQr() {
+      const ssid = document.getElementById('wifi-ssid').value.trim();
+      const pass = document.getElementById('wifi-pass').value;
+      if (!ssid) return;
+      const img = document.getElementById('wifi-qr-img');
+      img.src = `/api/qr.svg?wifi_ssid=${encodeURIComponent(ssid)}&wifi_pass=${encodeURIComponent(pass)}`;
+      document.getElementById('wifi-qr-container').style.display = 'block';
+    }
+
+    function uploadFiles(files) {
+      if (!files || !files.length) return;
+      const fd = new FormData();
+      for (const f of files) {
+        fd.append('file', f, f.webkitRelativePath || f.name);
+      }
+      const prog = document.getElementById('upload-progress');
+      const status = document.getElementById('upload-status');
+      prog.style.display = 'block';
+      prog.value = 0;
+      status.className = 'status-line';
+      status.textContent = `正在离线内网流式上传 ${files.length} 个文件...`;
+
+      const xhr = new XMLHttpRequest();
+      const start = performance.now();
+      xhr.open('POST', '/api/upload');
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) {
+          const pct = Math.round((e.loaded / e.total) * 100);
+          prog.value = pct;
+          const secs = Math.max((performance.now() - start) / 1000, 0.05);
+          status.textContent = `传输中 ${pct}% · ${fmtBytes(e.loaded)} / ${fmtBytes(e.total)} · ${fmtBytes(e.loaded / secs)}/s`;
+        }
+      };
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          const res = JSON.parse(xhr.responseText);
+          const secs = Math.max((performance.now() - start) / 1000, 0.01);
+          const totalBytes = res.files.reduce((a, f) => a + f.size, 0);
+          status.textContent = `上传完成：${res.files.length} 个文件 (${fmtBytes(totalBytes)}) · 平均 ${fmtBytes(totalBytes / secs)}/s`;
+          refreshAll();
+        } else {
+          status.className = 'status-line err';
+          status.textContent = `上传失败 (${xhr.status}): ${xhr.responseText}`;
+        }
+      };
+      xhr.onerror = () => {
+        status.className = 'status-line err';
+        status.textContent = '网络连接中断';
+      };
+      xhr.send(fd);
+    }
+
+    const dz = document.getElementById('dropzone');
+    const fi = document.getElementById('file-input');
+    fi.addEventListener('change', () => uploadFiles(fi.files));
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+    dz.addEventListener('drop', e => {
+      e.preventDefault();
+      dz.classList.remove('dragover');
+      uploadFiles(e.dataTransfer.files);
+    });
+
+    async function refreshAll() {
+      await Promise.all([loadInfo(), loadPeers(), loadSharedAndInbox(), loadEvents()]);
+    }
+
+    refreshAll();
+    setInterval(() => { loadInfo(); loadPeers(); loadEvents(); }, 3000);
+  </script>
+</body>
+</html>

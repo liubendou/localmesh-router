@@ -1,0 +1,7 @@
+{
+  "repo_notes": [
+    {
+      "content": "LocalMesh Router is a unified Rust JNI + Android Jetpack Compose application combining a VLESS+XHTTP+REALITY split-routing soft-router with LocalMesh QUIC offline file transfer and MeshVerse LAN playground. Built, audited (100/100), and 16KB ELF64 verified using AIBridge MCP v3.4.0 (https://github.com/liubendou/aibridge) on an unrooted Android 16 phone without opening Android Studio."
+    }
+  ]
+}
